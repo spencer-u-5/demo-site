@@ -1,10 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Hello World</title>
+<meta charset="UTF-8" />
+<title>Simple Chess</title>
+<style>
+  body {
+    background: #1e1e1e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, 70px);
+    grid-template-rows: repeat(8, 70px);
+    border: 4px solid #333;
+  }
+
+  .square {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 42px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .white {
+    background: #f0d9b5;
+  }
+
+  .black {
+    background: #b58863;
+  }
+
+  .selected {
+    outline: 4px solid red;
+  }
+
+  .turn {
+    position: absolute;
+    top: 20px;
+    color: white;
+    font-size: 20px;
+  }
+</style>
 </head>
 <body>
-  <h1>Hello, world!</h1>
+
+<div class="turn" id="turn">Turn: White</div>
+<div class="board" id="board"></div>
+
+<script>
+const boardElement = document.getElementById("board");
+const turnDisplay = document.getElementById("turn");
+
+let selectedSquare = null;
+let turn = "white";
+
+const pieces = {
+  r: "♜", n: "♞", b: "♝", q: "♛", k: "♚", p: "♟",
+  R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔", P: "♙"
+};
+
+let board = [
+  "rnbqkbnr",
+  "pppppppp",
+  "........",
+  "........",
+  "........",
+  "........",
+  "PPPPPPPP",
+  "RNBQKBNR"
+];
+
+function drawBoard() {
+  boardElement.innerHTML = "";
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const square = document.createElement("div");
+      square.className = "square " + ((row + col) % 2 === 0 ? "white" : "black");
+      square.dataset.row = row;
+      square.dataset.col = col;
+
+      const piece = board[row][col];
+      if (piece !== ".") {
+        square.textContent = pieces[piece];
+      }
+
+      square.addEventListener("click", () => handleClick(square));
+      boardElement.appendChild(square);
+    }
+  }
+}
+
+function handleClick(square) {
+  const row = square.dataset.row;
+  const col = square.dataset.col;
+  const piece = board[row][col];
+
+  if (selectedSquare) {
+    movePiece(selectedSquare, square);
+    clearSelection();
+    return;
+  }
+
+  if (piece !== "." && isCorrectTurn(piece)) {
+    selectedSquare = square;
+    square.classList.add("selected");
+  }
+}
+
+function movePiece(from, to) {
+  const fr = from.dataset.row;
+  const fc = from.dataset.col;
+  const tr = to.dataset.row;
+  const tc = to.dataset.col;
+
+  const piece = board[fr][fc];
+  board[fr] = board[fr].substring(0, fc) + "." + board[fr].substring(+fc + 1);
+  board[tr] = board[tr].substring(0, tc) + piece + board[tr].substring(+tc + 1);
+
+  turn = turn === "white" ? "black" : "white";
+  turnDisplay.textContent = "Turn: " + (turn === "white" ? "White" : "Black");
+
+  drawBoard();
+}
+
+function clearSelection() {
+  document.querySelectorAll(".selected").forEach(s => s.classList.remove("selected"));
+  selectedSquare = null;
+}
+
+function isCorrectTurn(piece) {
+  return turn === "white" ? piece === piece.toUpperCase() : piece === piece.toLowerCase();
+}
+
+drawBoard();
+</script>
+
 </body>
 </html>
