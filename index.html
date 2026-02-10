@@ -2,29 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Simple Chess</title>
+<title>Pokémon Chess</title>
 <style>
   body {
-    background: #1e1e1e;
+    background: #121212;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     height: 100vh;
     font-family: Arial, sans-serif;
+  }
+
+  .turn {
+    color: white;
+    font-size: 20px;
+    margin-bottom: 15px;
   }
 
   .board {
     display: grid;
     grid-template-columns: repeat(8, 70px);
     grid-template-rows: repeat(8, 70px);
-    border: 4px solid #333;
+    border: 5px solid #333;
   }
 
   .square {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 42px;
+    font-size: 36px;
     cursor: pointer;
     user-select: none;
   }
@@ -39,13 +46,6 @@
 
   .selected {
     outline: 4px solid red;
-  }
-
-  .turn {
-    position: absolute;
-    top: 20px;
-    color: white;
-    font-size: 20px;
   }
 </style>
 </head>
@@ -62,8 +62,21 @@ let selectedSquare = null;
 let turn = "white";
 
 const pieces = {
-  r: "♜", n: "♞", b: "♝", q: "♛", k: "♚", p: "♟",
-  R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔", P: "♙"
+  // White Pokémon
+  K: "👑🐹", // Pikachu King
+  Q: "🔥🐲", // Charizard Queen
+  R: "🛡️😴", // Snorlax Rook
+  B: "🔮🧙", // Alakazam Bishop
+  N: "⚡🐕", // Jolteon Knight
+  P: "🐭",
+
+  // Black Pokémon
+  k: "😈",
+  q: "🐲",
+  r: "🪨",
+  b: "🧠",
+  n: "🐺",
+  p: "🐀"
 };
 
 let board = [
@@ -136,7 +149,9 @@ function clearSelection() {
 }
 
 function isCorrectTurn(piece) {
-  return turn === "white" ? piece === piece.toUpperCase() : piece === piece.toLowerCase();
+  return turn === "white"
+    ? piece === piece.toUpperCase()
+    : piece === piece.toLowerCase();
 }
 
 drawBoard();
